@@ -1,0 +1,414 @@
+# Default values for spark-application Helm chart
+# This is a YAML-formatted file with all available fields for SparkApplication and ScheduledSparkApplication
+
+# Global settings
+nameOverride: ""
+fullnameOverride: ""
+
+# Application type: sparkApplication or scheduledSparkApplication
+applicationType: ""
+
+# ScheduledSparkApplication specific settings (only used when applicationType: scheduledSparkApplication)
+schedule:
+  # Cron expression for scheduling
+  # Examples:
+  # - "0 0 * * *"      # Daily at midnight
+  # - "0 */6 * * *"    # Every 6 hours
+  # - "0 9 * * 1-5"    # Weekdays at 9 AM
+  # - "*/15 * * * *"   # Every 15 minutes
+  cron: "0 0 * * *"
+
+  # Concurrency policy: Allow, Forbid, or Replace
+  concurrencyPolicy: Forbid
+
+  # Number of successful run histories to keep
+  successfulRunHistoryLimit: 3
+
+  # Number of failed run histories to keep
+  failedRunHistoryLimit: 1
+
+  # Suspend scheduling
+  suspend: false
+
+# SparkApplication configuration
+
+# Application type: Java, Scala, Python, or R
+type: Python
+
+# Spark version
+sparkVersion: "3.5.5"
+
+# Deployment mode: cluster or client
+mode: cluster
+
+# Main application file (required)
+mainApplicationFile: ""
+
+# Main class for Java/Scala applications
+mainClass: ""
+
+# Application arguments
+arguments: []
+#   - "1000"
+
+# Python version for PySpark applications
+pythonVersion: ""
+
+# Image configuration
+image:
+  repository: gcr.io/spark-operator/spark
+  tag: v3.5.0
+  pullPolicy: IfNotPresent
+
+# Image pull secrets for private registries
+imagePullSecrets: []
+#   - name: registry-secret
+
+# Spark configuration properties
+sparkConf: {}
+  # "spark.ui.port": "4040"
+  # "spark.eventLog.enabled": "true"
+  # "spark.eventLog.dir": "s3a://spark-logs/"
+  # "spark.sql.shuffle.partitions": "200"
+  # "spark.default.parallelism": "100"
+  # "spark.serializer": "org.apache.spark.serializer.KryoSerializer"
+  # "spark.sql.adaptive.enabled": "true"
+  # "spark.sql.adaptive.coalescePartitions.enabled": "true"
+  # "spark.sql.adaptive.skewJoin.enabled": "true"
+
+# Hadoop configuration
+hadoopConf: {}
+#   "fs.s3a.access.key": "AWS_ACCESS_KEY"
+#   "fs.s3a.secret.key": "AWS_SECRET_KEY"
+#   "fs.s3a.endpoint": "s3.amazonaws.com"
+#   "fs.s3a.impl": "org.apache.hadoop.fs.s3a.S3AFileSystem"
+
+# Spark configuration ConfigMap name
+sparkConfigMap: ""
+
+# Hadoop configuration ConfigMap name
+hadoopConfigMap: ""
+
+# Volumes
+volumes: []
+#   - name: data-volume
+#     persistentVolumeClaim:
+#       claimName: spark-data-pvc
+#   - name: config-volume
+#     configMap:
+#       name: spark-config
+#   - name: secret-volume
+#     secret:
+#       secretName: spark-secrets
+
+# Driver configuration
+driver:
+  # Core and memory configuration
+  cores: 1
+  coreLimit: ""
+  memory: "512m"
+  memoryOverhead: ""
+
+  # Pod name (optional)
+  podName: ""
+
+  # Labels
+  labels: {}
+  #   component: driver
+  #   app: spark
+
+  # Annotations
+  annotations: {}
+  #   prometheus.io/scrape: "true"
+  #   prometheus.io/port: "8090"
+
+  # Service account
+  serviceAccount: ""
+
+  # Java options
+  javaOptions: ""
+
+  # Volume mounts
+  volumeMounts: []
+  #   - name: data-volume
+  #     mountPath: /data
+
+  # Environment variables
+  env: []
+  #   - name: SPARK_USER
+  #     value: "spark"
+  #   - name: SECRET_KEY
+  #     valueFrom:
+  #       secretKeyRef:
+  #         name: spark-secrets
+  #         key: secret-key
+
+  # Environment variables from ConfigMap or Secret
+  envFrom: []
+  #   - configMapRef:
+  #       name: spark-env-config
+  #   - secretRef:
+  #       name: spark-env-secrets
+
+  # Environment secrets (deprecated, use env with valueFrom instead)
+  envSecretKeyRefs: {}
+
+  # Environment variables (deprecated, use env instead)
+  envVars: {}
+
+  # Affinity rules
+  affinity: {}
+  #   nodeAffinity:
+  #     requiredDuringSchedulingIgnoredDuringExecution:
+  #       nodeSelectorTerms:
+  #         - matchExpressions:
+  #             - key: node-type
+  #               operator: In
+  #               values:
+  #                 - driver
+
+  # Tolerations
+  tolerations: []
+  #   - key: "spark-driver"
+  #     operator: "Equal"
+  #     value: "true"
+  #     effect: "NoSchedule"
+
+  # Node selector
+  nodeSelector: {}
+  #   node-type: driver
+
+  # Security context
+  securityContext: {}
+  #   runAsUser: 1000
+  #   runAsGroup: 3000
+  #   fsGroup: 2000
+  #   runAsNonRoot: true
+
+  # Pod security context
+  podSecurityContext: {}
+
+  # Init containers
+  initContainers: []
+  #   - name: init-data
+  #     image: busybox:1.35
+  #     command: ['sh', '-c', 'echo Initializing']
+
+  # Sidecar containers
+  sidecars: []
+  #   - name: metrics-exporter
+  #     image: prom/statsd-exporter:v0.22.0
+  #     ports:
+  #       - containerPort: 9102
+
+  # Termination grace period
+  terminationGracePeriodSeconds: 30
+
+  # Secrets
+  secrets: []
+  #   - name: spark-secrets
+  #     path: /etc/secrets
+  #     secretType: Generic
+
+  # ConfigMaps
+  configMaps: []
+  #   - name: spark-config
+  #     path: /etc/config
+
+  # GPU configuration
+  gpu: {}
+  #   name: "nvidia.com/gpu"
+  #   quantity: 1
+
+# Executor configuration
+executor:
+  # Core and memory configuration
+  cores: 1
+  coreRequest: ""
+  coreLimit: ""
+  memory: "512m"
+  memoryOverhead: ""
+
+  # Number of executor instances
+  instances: 2
+
+  # Labels
+  labels: {}
+
+  # Annotations
+  annotations: {}
+
+  # Service account
+  serviceAccount: ""
+
+  # Java options
+  javaOptions: ""
+
+  # Volume mounts
+  volumeMounts: []
+
+  # Environment variables
+  env: []
+
+  # Environment variables from ConfigMap or Secret
+  envFrom: []
+
+  # Environment secrets (deprecated)
+  envSecretKeyRefs: {}
+
+  # Environment variables (deprecated)
+  envVars: {}
+
+  # Affinity rules
+  affinity: {}
+
+  # Tolerations
+  tolerations: []
+
+  # Node selector
+  nodeSelector: {}
+
+  # Security context
+  securityContext: {}
+
+  # Pod security context
+  podSecurityContext: {}
+
+  # Init containers
+  initContainers: []
+
+  # Sidecar containers
+  sidecars: []
+
+  # Delete on termination
+  deleteOnTermination: true
+
+  # Termination grace period
+  terminationGracePeriodSeconds: 30
+
+  # Secrets
+  secrets: []
+
+  # ConfigMaps
+  configMaps: []
+
+  # GPU configuration
+  gpu: {}
+
+# Monitoring configuration
+monitoring:
+  enabled: false
+  exposeDriverMetrics: true
+  exposeExecutorMetrics: true
+  prometheus:
+    jmxExporterJar: "/prometheus/jmx_prometheus_javaagent-0.17.0.jar"
+    port: 8090
+    configFile: ""
+  metricsProperties: ""
+
+# Restart policy
+restartPolicy:
+  type: Never
+  onFailureRetries: ""
+  onFailureRetryInterval: ""
+  onSubmissionFailureRetries: ""
+  onSubmissionFailureRetryInterval: ""
+
+# Node selector (global, applies to both driver and executor if not overridden)
+nodeSelector: {}
+
+# Time to live seconds for completed applications
+timeToLiveSeconds: ""
+
+# Batch scheduler
+batchScheduler: ""
+batchSchedulerOptions: {}
+#   queue: "default"
+#   priorityClassName: "high-priority"
+
+# Dynamic allocation
+dynamicAllocation:
+  enabled: false
+  initialExecutors: 2
+  minExecutors: 2
+  maxExecutors: 10
+  shuffleTrackingTimeout: ""
+
+# Dependencies
+deps:
+  # JAR files
+  jars: []
+  #   - "s3a://bucket/jars/dependency1.jar"
+
+  # Files
+  files: []
+  #   - "s3a://bucket/files/config.json"
+
+  # Python files
+  pyFiles: []
+  #   - "s3a://bucket/python/module1.py"
+
+  # Packages (Maven coordinates)
+  packages: []
+  #   - "org.apache.spark:spark-sql-kafka-0-10_2.12:3.5.0"
+
+  # Exclude packages
+  excludePackages: []
+
+  # Repositories
+  repositories: []
+  #   - "https://repo1.maven.org/maven2"
+
+  # Ivy settings
+  ivySettings: ""
+
+# Memory overhead factor
+memoryOverheadFactor: ""
+
+# Proxy user
+proxyUser: ""
+
+# Spark UI options
+sparkUIOptions:
+  enabled: false
+  servicePort: 4040
+  servicePortName: "spark-ui"
+  serviceType: ClusterIP
+  serviceAnnotations: {}
+  ingressAnnotations: {}
+  ingressTLS: []
+
+# Driver ingress configuration
+driverIngressOptions: []
+#   - ingressClassName: "nginx"
+#     annotations:
+#       nginx.ingress.kubernetes.io/rewrite-target: "/"
+#     host: "spark-driver.example.com"
+#     path: "/"
+#     pathType: Prefix
+
+# Additional Kubernetes resources labels
+labels: {}
+
+# Additional Kubernetes resources annotations
+annotations: {}
+
+# Extra manifests to deploy alongside the Spark application
+# These manifests support Helm templating (use {{ .Release.Name }}, {{ .Values.xxx }}, etc.)
+extraManifests: []
+#   - apiVersion: v1
+#     kind: ConfigMap
+#     metadata:
+#       name: "{{ .Release.Name }}-extra-config"
+#       labels:
+#         {{- include "spark-application.labels" . | nindent 8 }}
+#     data:
+#       config.yaml: |
+#         key: value
+#   - apiVersion: v1
+#     kind: Secret
+#     metadata:
+#       name: "{{ .Release.Name }}-extra-secret"
+#     type: Opaque
+#     stringData:
+#       password: "supersecret"

@@ -1,0 +1,10 @@
+{{- /*
+Extra manifests template
+Allows users to deploy additional Kubernetes resources alongside the Spark application
+Supports Helm templating (use {{ .Release.Name }}, {{ .Values.xxx }}, etc.)
+*/ -}}
+
+{{- range $index, $manifest := .Values.extraManifests }}
+---
+{{ tpl (toYaml $manifest) $ }}
+{{- end }}

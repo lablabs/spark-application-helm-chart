@@ -21,6 +21,8 @@
 .idea/
 *.tmproj
 .vscode/
-# Other
-artifacthub-repo.yml
-README.md.gotmpl
+# Documentation
+README.md
+HELM-README.md
+# Examples
+values-examples/

@@ -1,0 +1,356 @@
+{{- if eq .Values.applicationType "scheduledSparkApplication" }}
+apiVersion: sparkoperator.k8s.io/v1beta2
+kind: ScheduledSparkApplication
+metadata:
+  name: {{ include "spark-application.fullname" . }}
+  namespace: {{ .Release.Namespace }}
+  labels:
+    {{- include "spark-application.labels" . | nindent 4 }}
+  {{- with .Values.annotations }}
+  annotations:
+    {{- toYaml . | nindent 4 }}
+  {{- end }}
+spec:
+  schedule: {{ .Values.schedule.cron | quote }}
+  concurrencyPolicy: {{ .Values.schedule.concurrencyPolicy }}
+  successfulRunHistoryLimit: {{ .Values.schedule.successfulRunHistoryLimit }}
+  failedRunHistoryLimit: {{ .Values.schedule.failedRunHistoryLimit }}
+  suspend: {{ .Values.schedule.suspend }}
+  template:
+    type: {{ .Values.type }}
+    sparkVersion: {{ .Values.sparkVersion | quote }}
+    mode: {{ .Values.mode }}
+    {{- if .Values.mainApplicationFile }}
+    mainApplicationFile: {{ .Values.mainApplicationFile | quote }}
+    {{- end }}
+    {{- if .Values.mainClass }}
+    mainClass: {{ .Values.mainClass | quote }}
+    {{- end }}
+    {{- if .Values.arguments }}
+    arguments:
+      {{- toYaml .Values.arguments | nindent 6 }}
+    {{- end }}
+    {{- if .Values.pythonVersion }}
+    pythonVersion: {{ .Values.pythonVersion | quote }}
+    {{- end }}
+    image: {{ include "spark-application.image" . | quote }}
+    imagePullPolicy: {{ .Values.image.pullPolicy }}
+    {{- if .Values.imagePullSecrets }}
+    imagePullSecrets:
+      {{- toYaml .Values.imagePullSecrets | nindent 6 }}
+    {{- end }}
+    {{- if .Values.sparkConf }}
+    sparkConf:
+      {{- range $key, $value := .Values.sparkConf }}
+      {{ $key | quote }}: {{ $value | quote }}
+      {{- end }}
+    {{- end }}
+    {{- if .Values.hadoopConf }}
+    hadoopConf:
+      {{- range $key, $value := .Values.hadoopConf }}
+      {{ $key | quote }}: {{ $value | quote }}
+      {{- end }}
+    {{- end }}
+    {{- if .Values.sparkConfigMap }}
+    sparkConfigMap: {{ .Values.sparkConfigMap }}
+    {{- end }}
+    {{- if .Values.hadoopConfigMap }}
+    hadoopConfigMap: {{ .Values.hadoopConfigMap }}
+    {{- end }}
+    {{- if .Values.volumes }}
+    volumes:
+      {{- toYaml .Values.volumes | nindent 6 }}
+    {{- end }}
+    driver:
+      cores: {{ .Values.driver.cores }}
+      {{- if .Values.driver.coreLimit }}
+      coreLimit: {{ .Values.driver.coreLimit | quote }}
+      {{- end }}
+      memory: {{ .Values.driver.memory | quote }}
+      {{- if .Values.driver.memoryOverhead }}
+      memoryOverhead: {{ .Values.driver.memoryOverhead | quote }}
+      {{- end }}
+      {{- if .Values.driver.podName }}
+      podName: {{ .Values.driver.podName }}
+      {{- end }}
+      {{- if .Values.driver.labels }}
+      labels:
+        {{- toYaml .Values.driver.labels | nindent 8 }}
+      {{- end }}
+      {{- if .Values.driver.annotations }}
+      annotations:
+        {{- toYaml .Values.driver.annotations | nindent 8 }}
+      {{- end }}
+      {{- if .Values.driver.serviceAccount }}
+      serviceAccount: {{ .Values.driver.serviceAccount }}
+      {{- end }}
+      {{- if .Values.driver.javaOptions }}
+      javaOptions: {{ .Values.driver.javaOptions | quote }}
+      {{- end }}
+      {{- if .Values.driver.volumeMounts }}
+      volumeMounts:
+        {{- toYaml .Values.driver.volumeMounts | nindent 8 }}
+      {{- end }}
+      {{- if .Values.driver.env }}
+      env:
+        {{- toYaml .Values.driver.env | nindent 8 }}
+      {{- end }}
+      {{- if .Values.driver.envFrom }}
+      envFrom:
+        {{- toYaml .Values.driver.envFrom | nindent 8 }}
+      {{- end }}
+      {{- if .Values.driver.envSecretKeyRefs }}
+      envSecretKeyRefs:
+        {{- toYaml .Values.driver.envSecretKeyRefs | nindent 8 }}
+      {{- end }}
+      {{- if .Values.driver.envVars }}
+      envVars:
+        {{- toYaml .Values.driver.envVars | nindent 8 }}
+      {{- end }}
+      {{- if .Values.driver.affinity }}
+      affinity:
+        {{- toYaml .Values.driver.affinity | nindent 8 }}
+      {{- end }}
+      {{- if .Values.driver.tolerations }}
+      tolerations:
+        {{- toYaml .Values.driver.tolerations | nindent 8 }}
+      {{- end }}
+      {{- if or .Values.driver.nodeSelector .Values.nodeSelector }}
+      nodeSelector:
+        {{- if .Values.driver.nodeSelector }}
+        {{- toYaml .Values.driver.nodeSelector | nindent 8 }}
+        {{- else }}
+        {{- toYaml .Values.nodeSelector | nindent 8 }}
+        {{- end }}
+      {{- end }}
+      {{- if .Values.driver.securityContext }}
+      securityContext:
+        {{- toYaml .Values.driver.securityContext | nindent 8 }}
+      {{- end }}
+      {{- if .Values.driver.podSecurityContext }}
+      podSecurityContext:
+        {{- toYaml .Values.driver.podSecurityContext | nindent 8 }}
+      {{- end }}
+      {{- if .Values.driver.initContainers }}
+      initContainers:
+        {{- toYaml .Values.driver.initContainers | nindent 8 }}
+      {{- end }}
+      {{- if .Values.driver.sidecars }}
+      sidecars:
+        {{- toYaml .Values.driver.sidecars | nindent 8 }}
+      {{- end }}
+      terminationGracePeriodSeconds: {{ .Values.driver.terminationGracePeriodSeconds }}
+      {{- if .Values.driver.secrets }}
+      secrets:
+        {{- toYaml .Values.driver.secrets | nindent 8 }}
+      {{- end }}
+      {{- if .Values.driver.configMaps }}
+      configMaps:
+        {{- toYaml .Values.driver.configMaps | nindent 8 }}
+      {{- end }}
+      {{- if .Values.driver.gpu }}
+      gpu:
+        {{- toYaml .Values.driver.gpu | nindent 8 }}
+      {{- end }}
+    executor:
+      cores: {{ .Values.executor.cores }}
+      {{- if .Values.executor.coreRequest }}
+      coreRequest: {{ .Values.executor.coreRequest | quote }}
+      {{- end }}
+      {{- if .Values.executor.coreLimit }}
+      coreLimit: {{ .Values.executor.coreLimit | quote }}
+      {{- end }}
+      memory: {{ .Values.executor.memory | quote }}
+      {{- if .Values.executor.memoryOverhead }}
+      memoryOverhead: {{ .Values.executor.memoryOverhead | quote }}
+      {{- end }}
+      instances: {{ .Values.executor.instances }}
+      {{- if .Values.executor.labels }}
+      labels:
+        {{- toYaml .Values.executor.labels | nindent 8 }}
+      {{- end }}
+      {{- if .Values.executor.annotations }}
+      annotations:
+        {{- toYaml .Values.executor.annotations | nindent 8 }}
+      {{- end }}
+      {{- if .Values.executor.serviceAccount }}
+      serviceAccount: {{ .Values.executor.serviceAccount }}
+      {{- end }}
+      {{- if .Values.executor.javaOptions }}
+      javaOptions: {{ .Values.executor.javaOptions | quote }}
+      {{- end }}
+      {{- if .Values.executor.volumeMounts }}
+      volumeMounts:
+        {{- toYaml .Values.executor.volumeMounts | nindent 8 }}
+      {{- end }}
+      {{- if .Values.executor.env }}
+      env:
+        {{- toYaml .Values.executor.env | nindent 8 }}
+      {{- end }}
+      {{- if .Values.executor.envFrom }}
+      envFrom:
+        {{- toYaml .Values.executor.envFrom | nindent 8 }}
+      {{- end }}
+      {{- if .Values.executor.envSecretKeyRefs }}
+      envSecretKeyRefs:
+        {{- toYaml .Values.executor.envSecretKeyRefs | nindent 8 }}
+      {{- end }}
+      {{- if .Values.executor.envVars }}
+      envVars:
+        {{- toYaml .Values.executor.envVars | nindent 8 }}
+      {{- end }}
+      {{- if .Values.executor.affinity }}
+      affinity:
+        {{- toYaml .Values.executor.affinity | nindent 8 }}
+      {{- end }}
+      {{- if .Values.executor.tolerations }}
+      tolerations:
+        {{- toYaml .Values.executor.tolerations | nindent 8 }}
+      {{- end }}
+      {{- if or .Values.executor.nodeSelector .Values.nodeSelector }}
+      nodeSelector:
+        {{- if .Values.executor.nodeSelector }}
+        {{- toYaml .Values.executor.nodeSelector | nindent 8 }}
+        {{- else }}
+        {{- toYaml .Values.nodeSelector | nindent 8 }}
+        {{- end }}
+      {{- end }}
+      {{- if .Values.executor.securityContext }}
+      securityContext:
+        {{- toYaml .Values.executor.securityContext | nindent 8 }}
+      {{- end }}
+      {{- if .Values.executor.podSecurityContext }}
+      podSecurityContext:
+        {{- toYaml .Values.executor.podSecurityContext | nindent 8 }}
+      {{- end }}
+      {{- if .Values.executor.initContainers }}
+      initContainers:
+        {{- toYaml .Values.executor.initContainers | nindent 8 }}
+      {{- end }}
+      {{- if .Values.executor.sidecars }}
+      sidecars:
+        {{- toYaml .Values.executor.sidecars | nindent 8 }}
+      {{- end }}
+      deleteOnTermination: {{ .Values.executor.deleteOnTermination }}
+      terminationGracePeriodSeconds: {{ .Values.executor.terminationGracePeriodSeconds }}
+      {{- if .Values.executor.secrets }}
+      secrets:
+        {{- toYaml .Values.executor.secrets | nindent 8 }}
+      {{- end }}
+      {{- if .Values.executor.configMaps }}
+      configMaps:
+        {{- toYaml .Values.executor.configMaps | nindent 8 }}
+      {{- end }}
+      {{- if .Values.executor.gpu }}
+      gpu:
+        {{- toYaml .Values.executor.gpu | nindent 8 }}
+      {{- end }}
+    {{- if .Values.monitoring.enabled }}
+    monitoring:
+      exposeDriverMetrics: {{ .Values.monitoring.exposeDriverMetrics }}
+      exposeExecutorMetrics: {{ .Values.monitoring.exposeExecutorMetrics }}
+      {{- if .Values.monitoring.prometheus }}
+      prometheus:
+        jmxExporterJar: {{ .Values.monitoring.prometheus.jmxExporterJar | quote }}
+        port: {{ .Values.monitoring.prometheus.port }}
+        {{- if .Values.monitoring.prometheus.configFile }}
+        configFile: {{ .Values.monitoring.prometheus.configFile | quote }}
+        {{- end }}
+      {{- end }}
+      {{- if .Values.monitoring.metricsProperties }}
+      metricsProperties: {{ .Values.monitoring.metricsProperties | quote }}
+      {{- end }}
+    {{- end }}
+    restartPolicy:
+      type: {{ .Values.restartPolicy.type }}
+      {{- if eq .Values.restartPolicy.type "OnFailure" }}
+      onFailureRetries: {{ .Values.restartPolicy.onFailureRetries }}
+      onFailureRetryInterval: {{ .Values.restartPolicy.onFailureRetryInterval }}
+      {{- end }}
+      {{- if .Values.restartPolicy.onSubmissionFailureRetries }}
+      onSubmissionFailureRetries: {{ .Values.restartPolicy.onSubmissionFailureRetries }}
+      {{- end }}
+      {{- if .Values.restartPolicy.onSubmissionFailureRetryInterval }}
+      onSubmissionFailureRetryInterval: {{ .Values.restartPolicy.onSubmissionFailureRetryInterval }}
+      {{- end }}
+    {{- if .Values.timeToLiveSeconds }}
+    timeToLiveSeconds: {{ .Values.timeToLiveSeconds }}
+    {{- end }}
+    {{- if .Values.batchScheduler }}
+    batchScheduler: {{ .Values.batchScheduler | quote }}
+    {{- end }}
+    {{- if .Values.batchSchedulerOptions }}
+    batchSchedulerOptions:
+      {{- toYaml .Values.batchSchedulerOptions | nindent 6 }}
+    {{- end }}
+    {{- if .Values.dynamicAllocation.enabled }}
+    dynamicAllocation:
+      enabled: {{ .Values.dynamicAllocation.enabled }}
+      initialExecutors: {{ .Values.dynamicAllocation.initialExecutors }}
+      minExecutors: {{ .Values.dynamicAllocation.minExecutors }}
+      maxExecutors: {{ .Values.dynamicAllocation.maxExecutors }}
+      {{- if .Values.dynamicAllocation.shuffleTrackingTimeout }}
+      shuffleTrackingTimeout: {{ .Values.dynamicAllocation.shuffleTrackingTimeout }}
+      {{- end }}
+    {{- end }}
+    {{- if or .Values.deps.jars .Values.deps.files .Values.deps.pyFiles .Values.deps.packages .Values.deps.excludePackages .Values.deps.repositories .Values.deps.ivySettings }}
+    deps:
+      {{- if .Values.deps.jars }}
+      jars:
+        {{- toYaml .Values.deps.jars | nindent 8 }}
+      {{- end }}
+      {{- if .Values.deps.files }}
+      files:
+        {{- toYaml .Values.deps.files | nindent 8 }}
+      {{- end }}
+      {{- if .Values.deps.pyFiles }}
+      pyFiles:
+        {{- toYaml .Values.deps.pyFiles | nindent 8 }}
+      {{- end }}
+      {{- if .Values.deps.packages }}
+      packages:
+        {{- toYaml .Values.deps.packages | nindent 8 }}
+      {{- end }}
+      {{- if .Values.deps.excludePackages }}
+      excludePackages:
+        {{- toYaml .Values.deps.excludePackages | nindent 8 }}
+      {{- end }}
+      {{- if .Values.deps.repositories }}
+      repositories:
+        {{- toYaml .Values.deps.repositories | nindent 8 }}
+      {{- end }}
+      {{- if .Values.deps.ivySettings }}
+      ivySettings: {{ .Values.deps.ivySettings | quote }}
+      {{- end }}
+    {{- end }}
+    {{- if .Values.memoryOverheadFactor }}
+    memoryOverheadFactor: {{ .Values.memoryOverheadFactor | quote }}
+    {{- end }}
+    {{- if .Values.proxyUser }}
+    proxyUser: {{ .Values.proxyUser | quote }}
+    {{- end }}
+    {{- if .Values.sparkUIOptions.enabled }}
+    sparkUIOptions:
+      servicePort: {{ .Values.sparkUIOptions.servicePort }}
+      {{- if .Values.sparkUIOptions.servicePortName }}
+      servicePortName: {{ .Values.sparkUIOptions.servicePortName | quote }}
+      {{- end }}
+      serviceType: {{ .Values.sparkUIOptions.serviceType }}
+      {{- if .Values.sparkUIOptions.serviceAnnotations }}
+      serviceAnnotations:
+        {{- toYaml .Values.sparkUIOptions.serviceAnnotations | nindent 8 }}
+      {{- end }}
+      {{- if .Values.sparkUIOptions.ingressAnnotations }}
+      ingressAnnotations:
+        {{- toYaml .Values.sparkUIOptions.ingressAnnotations | nindent 8 }}
+      {{- end }}
+      {{- if .Values.sparkUIOptions.ingressTLS }}
+      ingressTLS:
+        {{- toYaml .Values.sparkUIOptions.ingressTLS | nindent 8 }}
+      {{- end }}
+    {{- end }}
+    {{- if .Values.driverIngressOptions }}
+    driverIngressOptions:
+      {{- toYaml .Values.driverIngressOptions | nindent 6 }}
+    {{- end }}
+{{- end }}
